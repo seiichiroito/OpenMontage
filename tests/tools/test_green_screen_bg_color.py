@@ -67,6 +67,7 @@ def test_execute_rejects_bad_bg_color_before_ffmpeg(tmp_path, monkeypatch):
     assert result.success is False
     assert "bg_color" in (result.error or "")
     assert called == []
+    assert not (tmp_path / "out.mp4").exists()
 
 
 def test_chromakey_filter_uses_normalized_color(tmp_path, monkeypatch):

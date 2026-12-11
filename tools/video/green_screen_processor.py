@@ -139,15 +139,16 @@ class GreenScreenProcessor(BaseTool):
         if not input_path.exists():
             return ToolResult(success=False, error=f"Input not found: {input_path}")
 
+        try:
+            bg_color = "#" + normalize_bg_color(inputs.get("bg_color", "#0E172A"))
+        except ValueError as exc:
+            return ToolResult(success=False, error=str(exc))
+
         output_path = Path(inputs["output_path"])
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         method = inputs.get("method", "auto")
         fps = inputs.get("fps", 15)
-        try:
-            bg_color = "#" + normalize_bg_color(inputs.get("bg_color", "#0E172A"))
-        except ValueError as exc:
-            return ToolResult(success=False, error=str(exc))
         max_frames = inputs.get("max_frames", 0)
         start = time.time()
 
