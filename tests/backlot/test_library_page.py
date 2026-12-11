@@ -55,6 +55,6 @@ def test_library_page_is_japanese(client):  # noqa: F811
 def test_library_model_js():
     result = subprocess.run(
         ["node", "--test", str(ROOT / "tests" / "backlot" / "library_model.test.mjs")],
-        capture_output=True, text=True, cwd=ROOT,
+        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=ROOT,
     )
     assert result.returncode == 0, result.stdout + result.stderr

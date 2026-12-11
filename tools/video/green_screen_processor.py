@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import re
 import shutil
 import time
 import tempfile
@@ -32,6 +33,27 @@ from tools.base_tool import (
     ToolStability,
     ToolTier,
 )
+
+
+_HEX_COLOR_RE = re.compile(r"#?([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})")
+
+
+def normalize_bg_color(bg_color: Any) -> str:
+    """Return ``bg_color`` as six upper-case hex digits (no ``#``).
+
+    Accepts ``#RRGGBB``, ``RRGGBB``, ``#RGB`` or ``RGB``. Anything else raises
+    ``ValueError``. The value is embedded in an FFmpeg filtergraph, so only
+    plain hex digits may pass through (no ``:``, ``;``, ``[`` or ``,``).
+    """
+    if not isinstance(bg_color, str):
+        raise ValueError(f"bg_color must be a hex color string, got {type(bg_color).__name__}")
+    match = _HEX_COLOR_RE.fullmatch(bg_color.strip())
+    if not match:
+        raise ValueError(f"bg_color must be a hex color like #0E172A, got {bg_color!r}")
+    digits = match.group(1)
+    if len(digits) == 3:
+        digits = "".join(c * 2 for c in digits)
+    return digits.upper()
 
 
 class GreenScreenProcessor(BaseTool):
@@ -117,12 +139,16 @@ class GreenScreenProcessor(BaseTool):
         if not input_path.exists():
             return ToolResult(success=False, error=f"Input not found: {input_path}")
 
+        try:
+            bg_color = "#" + normalize_bg_color(inputs.get("bg_color", "#0E172A"))
+        except ValueError as exc:
+            return ToolResult(success=False, error=str(exc))
+
         output_path = Path(inputs["output_path"])
         output_path.parent.mkdir(parents=True, exist_ok=True)
 
         method = inputs.get("method", "auto")
         fps = inputs.get("fps", 15)
-        bg_color = inputs.get("bg_color", "#0E172A")
         max_frames = inputs.get("max_frames", 0)
         start = time.time()
 
@@ -451,7 +477,7 @@ class GreenScreenProcessor(BaseTool):
 
         Applies chromakey to remove green, then composites onto bg_color.
         """
-        bg_hex = bg_color.lstrip("#")
+        bg_hex = normalize_bg_color(bg_color)
         # Convert hex to FFmpeg color format
         ffmpeg_bg = f"0x{bg_hex}"
 
@@ -541,7 +567,7 @@ class GreenScreenProcessor(BaseTool):
             return False
 
         # Parse bg_color hex to RGB
-        bg_hex = bg_color.lstrip("#")
+        bg_hex = normalize_bg_color(bg_color)
         bg_r = int(bg_hex[0:2], 16)
         bg_g = int(bg_hex[2:4], 16)
         bg_b = int(bg_hex[4:6], 16)

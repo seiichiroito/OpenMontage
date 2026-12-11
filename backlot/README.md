@@ -16,6 +16,19 @@ a first-video guide with copyable prompts when there are no projects, and a
 shelf of projects (newest first, filter and sort) once there are. See
 [`USAGE.md`](USAGE.md) (Japanese).
 
+### Changes in this fork
+
+This fork (`seiichiroito/OpenMontage`) modified Backlot on these dates
+(from the Git history; see `git log -- backlot`):
+
+- 2026-11-26: the library page became the Japanese "AI動画ハブ" top page
+  (first-video guide, project shelf with filter and sort), and `USAGE.md`
+  was added.
+- 2026-11-27: the "使い方" view shows the full `USAGE.md`; `USAGE.md` covers
+  API keys, where finished videos go, and how to answer review requests.
+- 2026-11-27: folders with nothing in them are no longer shown as videos on
+  the shelf.
+
 Backlot binds to `127.0.0.1` and accepts HTTP requests only for `127.0.0.1`
 or `localhost`, on the selected port. Other `Host` headers receive HTTP 400
 to protect local project data from DNS rebinding.
